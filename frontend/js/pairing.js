@@ -102,19 +102,47 @@ if (typeof window.collabSetContext === 'function') {
 window.collabSetContext('pairing', currentManualPairingSheetUrl);
 }
 
+const isTrackerModal = !!document.getElementById('trackerPairingModal');
+
 apiCall('fetchManualPairingData', { sheetUrl: currentManualPairingSheetUrl }).then(res => {
 if(overlay) overlay.classList.add('hidden');
-if (res.success) {
+if (res && res.success && res.data) {
 manualPairingData = res.data;
 renderManualPairings();
 startManualPairingPolling();
 } else {
-alert("Error: " + res.message);
+const errMsg = (res && res.message) ? res.message : 'Unable to load pairing data.';
+if (isTrackerModal) {
+if (typeof showFlashMessage === 'function') {
+showFlashMessage('pairingGlobalStatus', `Error: ${errMsg}`, 'error');
+}
+const sourcePool = document.getElementById('dnd-source-pool');
+const targetList = document.getElementById('dnd-target-list');
+const retryHtml = `<div class="p-3 text-center space-y-2"><p class="text-xs text-red-600 dark:text-red-400 font-bold">${window.escapeHtml(errMsg)}</p><button type="button" onclick="loadManualPairingData()" class="px-3 py-1.5 rounded-lg bg-primary text-white text-xs font-bold shadow-sm hover:bg-blue-600 transition-colors">Retry</button></div>`;
+if (sourcePool) sourcePool.innerHTML = retryHtml;
+if (targetList) targetList.innerHTML = '';
+} else {
+alert("Error: " + errMsg);
 if (isFilteredManualPairingMode && filteredManualPairingSourceView === 'tracker.html') {
 window.navigateTo('tracker.html', { url: currentManualPairingSheetUrl });
 } else {
 window.navigateTo('admin.html');
 }
+}
+}
+}).catch(err => {
+if(overlay) overlay.classList.add('hidden');
+const errMsg = (err && err.message) ? err.message : 'Connection error. Please try again.';
+if (isTrackerModal) {
+if (typeof showFlashMessage === 'function') {
+showFlashMessage('pairingGlobalStatus', `Error: ${errMsg}`, 'error');
+}
+const sourcePool = document.getElementById('dnd-source-pool');
+if (sourcePool) {
+sourcePool.innerHTML = `<div class="p-3 text-center space-y-2"><p class="text-xs text-red-600 dark:text-red-400 font-bold">${window.escapeHtml(errMsg)}</p><button type="button" onclick="loadManualPairingData()" class="px-3 py-1.5 rounded-lg bg-primary text-white text-xs font-bold shadow-sm hover:bg-blue-600 transition-colors">Retry</button></div>`;
+}
+} else {
+alert("Error: " + errMsg);
 }
 });
 }
@@ -745,8 +773,10 @@ triggerManualPairingSync();
 function startManualPairingPolling() {
 if (manualPairingPollInterval) clearInterval(manualPairingPollInterval);
 
-// Safety-net poller: paused automatically whenever WebSocket is connected!
+// Safety-net poller: paused automatically whenever WebSocket is connected or Quick Pairing modal is closed!
 manualPairingPollInterval = setInterval(async () => {
+const trackerModal = document.getElementById('trackerPairingModal');
+if (trackerModal && trackerModal.classList.contains('hidden')) return;
 if (window.LiveSync && window.LiveSync.isWebSocketConnected) return;
 if (isManualPairingSyncing || (window.dndState && (window.dndState.el || window.dndState.isDragging))) return;
 if (hasLocalOrInFlightPairingUpdates()) return;

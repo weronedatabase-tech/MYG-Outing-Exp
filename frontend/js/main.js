@@ -86,10 +86,10 @@ window.updateAdminNavIndicator = function() {
             btn.id = 'adminLogoutNavBtn';
             btn.type = 'button';
             btn.onclick = () => window.logoutAdmin && window.logoutAdmin();
-            btn.className = 'inline-flex items-center justify-center px-3 py-1.5 rounded-full border border-red-300 dark:border-red-700/80 bg-red-50 dark:bg-red-950/60 hover:bg-red-100 hover:border-red-400 dark:hover:bg-red-900/60 shadow-sm transition-colors shrink-0 ml-1';
+            btn.className = 'inline-flex items-center justify-center p-1.5 bg-transparent border-0 text-red-600 dark:text-red-500 hover:text-red-700 dark:hover:text-red-400 transition-colors shrink-0 ml-1';
             btn.title = 'Admin signed in — click to sign out';
             btn.setAttribute('aria-label', 'Sign out of Admin mode');
-            btn.innerHTML = `<i class="fa-solid fa-right-from-bracket text-base md:text-lg text-red-600 dark:text-red-400"></i>`;
+            btn.innerHTML = `<i class="fa-solid fa-right-from-bracket text-lg md:text-xl text-red-600 dark:text-red-500"></i>`;
             navRow.appendChild(btn);
         } else if (btn.parentElement !== navRow || navRow.lastElementChild !== btn) {
             navRow.appendChild(btn);
@@ -287,6 +287,11 @@ function initGlobalKeyboardShortcuts() {
             closePersonInfoModal();
             return;
         }
+        const quickPair = document.getElementById('quickPairModal');
+        if (quickPair && !quickPair.classList.contains('hidden') && typeof closeQuickPairModal === 'function') {
+            closeQuickPairModal();
+            return;
+        }
         const trackerPairing = document.getElementById('trackerPairingModal');
         if (trackerPairing && !trackerPairing.classList.contains('hidden') && typeof closeTrackerPairingModal === 'function') {
             closeTrackerPairingModal();
@@ -295,11 +300,6 @@ function initGlobalKeyboardShortcuts() {
         const busModal = document.getElementById('busTrackerModal');
         if (busModal && !busModal.classList.contains('hidden') && typeof closeBusTrackerModal === 'function') {
             closeBusTrackerModal();
-            return;
-        }
-        const quickPair = document.getElementById('quickPairModal');
-        if (quickPair && !quickPair.classList.contains('hidden') && typeof closeQuickPairModal === 'function') {
-            closeQuickPairModal();
             return;
         }
         const quickGroup = document.getElementById('quickGroupModal');
