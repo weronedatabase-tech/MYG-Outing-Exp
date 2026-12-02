@@ -1,4 +1,4 @@
-const CACHE_NAME = 'myg-pwa-cache-v23';
+const CACHE_NAME = 'myg-pwa-cache-v24';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
