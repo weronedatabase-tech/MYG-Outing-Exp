@@ -175,3 +175,17 @@ will-change: transform;
  letter-spacing: 0.04em;
  animation: fadeIn 0.15s ease-out;
 }
+
+/* Ensure all trash can (delete) icons render in vivid red across light & dark modes */
+.fa-trash,
+.fa-trash-can {
+ color: #dc2626 !important;
+}
+.dark .fa-trash,
+.dark .fa-trash-can {
+ color: #ef4444 !important;
+}
+.group:hover .fa-trash.group-hover\:text-white,
+.group:hover .fa-trash-can.group-hover\:text-white {
+ color: #ffffff !important;
+}

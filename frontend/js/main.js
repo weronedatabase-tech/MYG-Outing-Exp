@@ -75,6 +75,9 @@ document.addEventListener('DOMContentLoaded', () => {
 window.updateAdminNavIndicator = function() {
     const refreshBtn = document.querySelector('button[onclick="refreshApp()"]');
     if (!refreshBtn || !refreshBtn.parentElement) return;
+    const actionsGroup = refreshBtn.parentElement;
+    const navRow = actionsGroup.parentElement;
+    if (!navRow) return;
 
     let btn = document.getElementById('adminLogoutNavBtn');
     if (isAdminAuthenticated) {
@@ -83,12 +86,13 @@ window.updateAdminNavIndicator = function() {
             btn.id = 'adminLogoutNavBtn';
             btn.type = 'button';
             btn.onclick = () => window.logoutAdmin && window.logoutAdmin();
-            btn.className = 'inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold border border-blue-200 dark:border-blue-800/70 bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 hover:bg-red-50 hover:text-red-600 hover:border-red-300 dark:hover:bg-red-950/50 dark:hover:text-red-400 transition-colors shrink-0';
-            btn.title = 'Admin signed in — click to lock / sign out';
+            btn.className = 'inline-flex items-center justify-center px-3 py-1.5 rounded-full border border-red-300 dark:border-red-700/80 bg-red-50 dark:bg-red-950/60 hover:bg-red-100 hover:border-red-400 dark:hover:bg-red-900/60 shadow-sm transition-colors shrink-0 ml-1';
+            btn.title = 'Admin signed in — click to sign out';
             btn.setAttribute('aria-label', 'Sign out of Admin mode');
-            btn.innerHTML = `<i class="fa-solid fa-shield-halved text-[9px]"></i><span class="hidden sm:inline">Admin</span><i class="fa-solid fa-right-from-bracket text-[9px] opacity-75"></i>`;
-            const badge = document.getElementById('collabPresenceBadge');
-            refreshBtn.parentElement.insertBefore(btn, badge || refreshBtn);
+            btn.innerHTML = `<i class="fa-solid fa-right-from-bracket text-base md:text-lg text-red-600 dark:text-red-400"></i>`;
+            navRow.appendChild(btn);
+        } else if (btn.parentElement !== navRow || navRow.lastElementChild !== btn) {
+            navRow.appendChild(btn);
         }
         btn.classList.remove('hidden');
     } else if (btn) {
@@ -283,6 +287,11 @@ function initGlobalKeyboardShortcuts() {
             closePersonInfoModal();
             return;
         }
+        const trackerPairing = document.getElementById('trackerPairingModal');
+        if (trackerPairing && !trackerPairing.classList.contains('hidden') && typeof closeTrackerPairingModal === 'function') {
+            closeTrackerPairingModal();
+            return;
+        }
         const busModal = document.getElementById('busTrackerModal');
         if (busModal && !busModal.classList.contains('hidden') && typeof closeBusTrackerModal === 'function') {
             closeBusTrackerModal();
@@ -323,6 +332,12 @@ function initGlobalKeyboardShortcuts() {
             closeReminderModal();
             return;
         }
+        try {
+            if (window.parent && window.parent !== window && typeof window.parent.closeTrackerPairingModal === 'function') {
+                window.parent.closeTrackerPairingModal();
+                return;
+            }
+        } catch (err) {}
     });
 }
 

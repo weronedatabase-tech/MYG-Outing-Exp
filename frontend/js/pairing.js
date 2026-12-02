@@ -57,6 +57,13 @@ return vols.join(', ');
 // MANUAL PAIRING LOGIC
 // ==========================================
 
+function syncPairingFilterCheckboxes() {
+const volChk = document.getElementById('toggleVolUnpairedChk');
+if (volChk) volChk.checked = !!showOnlyUnpairedVols;
+const traineeChk = document.getElementById('toggleTraineeUnpairedChk');
+if (traineeChk) traineeChk.checked = !!isFilteredManualPairingMode;
+}
+
 function openManualPairing(url) {
 if(!url) return;
 
@@ -64,22 +71,25 @@ currentActiveView = 'manual-pairing';
 isFilteredManualPairingMode = false;
 showOnlyUnpairedVols = false;
 currentManualPairingSheetUrl = url;
+syncPairingFilterCheckboxes();
 
 loadManualPairingData();
 }
 
-function openFilteredManualPairing(url, source = null) {
+function openFilteredManualPairing(url, source = null, filterVols = false) {
 if(!url) return;
 
 if (!isAdminAuthenticated) {
-requestAccess(null, () => openFilteredManualPairing(url, source));
+requestAccess(null, () => openFilteredManualPairing(url, source, filterVols));
 return;
 }
 
 currentActiveView = 'manual-pairing';
 filteredManualPairingSourceView = source;
 isFilteredManualPairingMode = true;
+showOnlyUnpairedVols = !!filterVols;
 currentManualPairingSheetUrl = url;
+syncPairingFilterCheckboxes();
 
 loadManualPairingData();
 }
@@ -113,20 +123,15 @@ function filterPairingPools() {
 renderManualPairings();
 }
 
-window.toggleVolUnpairedFilter = function() {
-showOnlyUnpairedVols = !showOnlyUnpairedVols;
-const btn = document.getElementById('toggleVolUnpairedBtn');
-if (btn) {
-if (showOnlyUnpairedVols) {
-    btn.classList.remove('bg-green-50', 'text-green-700', 'dark:bg-green-900/30', 'dark:text-green-400', 'hover:bg-green-200', 'dark:hover:bg-green-900/60');
-    btn.classList.add('bg-green-600', 'text-white', 'border-green-600', 'hover:bg-green-700');
-    btn.innerHTML = 'Unpaired';
-} else {
-    btn.classList.add('bg-green-50', 'text-green-700', 'dark:bg-green-900/30', 'dark:text-green-400', 'hover:bg-green-200', 'dark:hover:bg-green-900/60');
-    btn.classList.remove('bg-green-600', 'text-white', 'border-green-600', 'hover:bg-green-700');
-    btn.innerHTML = 'All';
-}
-}
+window.toggleVolUnpairedFilter = function(forceState) {
+showOnlyUnpairedVols = typeof forceState === 'boolean' ? forceState : !showOnlyUnpairedVols;
+syncPairingFilterCheckboxes();
+renderManualPairings();
+};
+
+window.toggleTraineeUnpairedFilter = function(forceState) {
+isFilteredManualPairingMode = typeof forceState === 'boolean' ? forceState : !isFilteredManualPairingMode;
+syncPairingFilterCheckboxes();
 renderManualPairings();
 };
 
